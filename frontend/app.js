@@ -411,7 +411,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const currentTheme = document.documentElement.getAttribute("data-theme") || "light";
     const nextTheme = currentTheme === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", nextTheme);
-    localStorage.setItem("color-scheme", nextTheme);
+    localStorage.setItem("color-scheme-v2", nextTheme);
   });
 
   // Tab switching
