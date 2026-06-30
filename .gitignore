@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+build/
+bin/
+*.o
+*.a
+*.so
+*.dylib
+*.out
+
+# Specific compiled binaries
+bench_repost
+repost_radar_engine
+
+# System files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
