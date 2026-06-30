@@ -408,7 +408,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Theme Toggle
   const themeToggle = document.getElementById("theme-toggle");
   themeToggle.addEventListener("click", () => {
-    const currentTheme = document.documentElement.getAttribute("data-theme") || "dark";
+    const currentTheme = document.documentElement.getAttribute("data-theme") || "light";
     const nextTheme = currentTheme === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", nextTheme);
     localStorage.setItem("color-scheme", nextTheme);
