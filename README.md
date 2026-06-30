@@ -1,5 +1,9 @@
 # Repost Radar Engine (Ultra-Low Latency)
 
+## Live Sandbox
+👉 **[Interactive Mod Console Sandbox](https://harsharajkumar-273.github.io/Repost-Radar/)**
+*Check duplicates, LSH band collisions, and vector Venn diagram overlaps live in your browser.*
+
 A hyper-optimized standalone data ingestion and streaming engine for real-time text deduplication. This engine is designed for ultra-low-latency real-time filtering infrastructure, targeting high-throughput environments.
 
 ## Advanced Architecture & Implementation
