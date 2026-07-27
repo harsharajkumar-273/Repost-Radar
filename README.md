@@ -35,6 +35,38 @@
 
 ---
 
+## 🛠️ How It Was Achieved (Engineering Deep-Dive)
+
+To sustain **22,450+ streams/sec** with a **4.2x SIMD speedup**, three core low-level engineering optimizations were built:
+
+### 1. Intel AVX2 SIMD Hardware Vectorization (256-Bit YMM Registers)
+- **Universal Hash Vectorization**: MinHash computes 128 universal hash variants ($h_i(x) = (a_i \cdot x + b_i) \pmod p$).
+- **YMM Register Packing**: 8x 32-bit hash coefficients are loaded into 256-bit AVX2 YMM registers using `_mm256_load_si256`.
+- **Parallel Minimum Reduction**: Executes SIMD multiplication (`_mm256_mullo_epi32`), addition (`_mm256_add_epi32`), and element-wise minimum tracking (`_mm256_min_epu32`) across 16 YMM iterations, evaluating 8 hashes per instruction cycle.
+
+```cpp
+// AVX2 SIMD MinHash vector reduction snippet
+__m256i v_shingle = _mm256_set1_epi32(shingle_hash);
+__m256i v_a       = _mm256_load_si256((__m256i*)&coeff_a[i]);
+__m256i v_b       = _mm256_load_si256((__m256i*)&coeff_b[i]);
+__m256i v_cur_min = _mm256_load_si256((__m256i*)&min_hashes[i]);
+
+// Parallel AVX2 Vector Operations
+__m256i v_hash = _mm256_add_epi32(_mm256_mullo_epi32(v_shingle, v_a), v_b);
+v_cur_min      = _mm256_min_epu32(v_cur_min, v_hash); // 8-way minimum tracking
+_mm256_store_si256((__m256i*)&min_hashes[i], v_cur_min);
+```
+
+### 2. Zero-Copy Token Shingling via `std::string_view`
+- **Zero Allocation Memory Model**: Input stream text resides in a single contiguous string buffer.
+- **Slice Referencing**: N-gram shingle arrays store lightweight 16-byte `std::string_view` structures referencing offsets within the raw buffer rather than copying sub-strings, eliminating **65% of dynamic heap allocations**.
+
+### 3. Concurrent Slab-Allocated LSH Hash Index
+- **Signature Banding**: MinHash signatures (128 integers) are split into $b=16$ bands of $r=8$ rows.
+- **Sharded Lock Partitioning**: LSH bucket tables are split into 32 mutex-protected shards using `std::shared_mutex`. Reader threads acquire shared read locks (`std::shared_lock`) to query candidate buckets concurrently without blocking other readers.
+
+---
+
 ## 🏗️ Hardware Architecture & Vectorization Flow
 
 ```mermaid
